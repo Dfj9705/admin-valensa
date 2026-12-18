@@ -11,7 +11,7 @@ class Producto extends Model
 
     public function scopeCatalog($query)
     {
-        return $query->select(['pro_id', 'pro_nombre', 'pro_descripcion', 'pro_precio_venta_max', 'pro_imagenes', 'slug'])
+        return $query->select(['pro_id', 'pro_nombre', 'pro_sku', 'pro_descripcion', 'pro_precio_venta_max', 'pro_imagenes', 'slug'])
             ->where('pro_activo', true)->whereJsonLength('pro_imagenes', '>', 0)
             ->whereHas('movimientos')
             ->addSelect(['balance' => ProductoMovimiento::selectRaw(

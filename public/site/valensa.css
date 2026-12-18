@@ -59,3 +59,16 @@ header nav{min-height:72px}
 input[type=search]{min-width:0;max-width:100%}
 }
 .social{width:1.22em;height:1.22em;filter:invert(1);margin-right:.25rem;vertical-align:middle}
+.filters label,.sku{font-size:.86rem;font-weight:700}
+.filters .form-control,.filters .form-select{margin-top:.45rem;min-height:44px;background-color:#f8fafc}
+.availability,.photo-count{display:inline-flex;align-items:center;gap:.45rem;padding:.4rem .78rem;font-size:.82rem;font-weight:700;border-radius:2rem}
+.availability:before{content:"";width:.5rem;height:.5rem;background:currentColor;border-radius:50%}
+.in-stock{background:#d9f6e6;color:#12633f}
+.sold-out{background:#ffebe3;color:#913817}
+.position-relative>.availability{position:absolute;top:1rem;left:1rem;pointer-events:none}
+.photo-count{background:#102452df;color:white;vertical-align:middle}
+.sku{color:#53647e;letter-spacing:.04em;overflow-wrap:anywhere}
+.panel{overflow-wrap:anywhere}
+.panel h2 a{color:var(--ink)}
+#catalogo{scroll-margin-top:1rem}
+@media(max-width:575px){#catalogo nav .btn{padding:.55rem .65rem}}

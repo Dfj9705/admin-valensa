@@ -63,7 +63,7 @@
     </section>
 @elseif(isset($item))
     <section class="container section">
-        <a href="/productos">← Volver al catálogo</a>
+        <a href="{{ route('productos', request()->only(['buscar','desde','hasta','estado','orden','page'])) }}">← Volver al catálogo</a>
         <div class="row g-5 mt-0">
             <div class="col-lg-7" x-data="{current:0}">
                 <button class="gallery" @click="$refs.full.showModal()" aria-label="Ampliar fotografía">
@@ -84,14 +84,36 @@
                 </dialog>
             </div>
             <div class="col-lg-5">
-                <div class="eyebrow">{{ $item->balance > 0 ? 'Disponible' : 'Agotado' }}</div>
-                <h1 class="my-3">{{ $name }}</h1>
-                <strong class="fs-3">{{ $item->publicPrice() }}</strong>
-                <p class="my-4" style="white-space:pre-line">{{ $item->pro_descripcion }}</p>
-                <a class="btn navy w-100" href="https://wa.me/{{ config('site.phone') }}?text={{ rawurlencode('Hola, quisiera información sobre '.$name.' '.$detail) }}">Consultar por WhatsApp ↗</a>
+              <article class="panel p-4">
+                <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                    @include('site.stock')
+                    @if($item->pro_sku)<span class="sku">Ref. {{ $item->pro_sku }}</span>@endif
+                </div>
+                <h1 class="my-4 fs-2">{{ $name }}</h1>
+                <strong class="fs-3 d-block mb-4">{{ $item->publicPrice() }}</strong>
+                @if(filled($item->pro_descripcion))
+                    <h2 class="fs-5 border-top pt-4">Descripción</h2>
+                    <p class="mb-4" style="white-space:pre-line">{{ $item->pro_descripcion }}</p>
+                @endif
+                <a class="btn navy w-100" href="https://wa.me/{{ config('site.phone') }}?text={{ rawurlencode('Hola, quisiera información sobre '.$name.' '.$detail) }}"><img class="social" src="/site/whatsapp.svg" alt=""> Consultar por WhatsApp ↗</a>
                 @include('site.share')
+                <a class="d-block text-center mt-3" href="tel:+{{ config('site.phone') }}">Llamar al 5368 2021</a>
+              </article>
             </div>
         </div>
+        @if($alternatives->isNotEmpty())
+            <h2 class="fs-3 mt-5 mb-4">Otros productos de precio similar</h2>
+            <div class="row g-3">
+                @foreach($alternatives as $other)
+                    <div class="col-md-4">
+                        <a class="panel p-3 d-flex align-items-center gap-3 h-100" href="{{ route('producto', $other->slug) }}">
+                            <img width="84" height="84" loading="lazy" class="object-fit-contain" src="{{ asset('storage/'.array_values($other->pro_imagenes)[0]) }}" alt="">
+                            <span>{{ $other->pro_nombre }}<br><span class="fw-normal">{{ $other->publicPrice() }}</span></span>
+                        </a>
+                    </div>
+                @endforeach
+            </div>
+        @endif
     </section>
 @else
     <section class="container section">

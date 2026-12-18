@@ -59,6 +59,31 @@ class PublicSiteTest extends TestCase
         $this->get('/productos/broca-especial')->assertNotFound();
     }
 
+    public function test_filters_and_paging(): void
+    {
+        (require database_path('migrations/2026_02_13_202701_create_products_table.php'))->up();
+        DB::statement('CREATE TABLE movimientos_productos (pro_id INTEGER, mop_tipo TEXT, mop_cantidad INTEGER)');
+        for ($i = 1; $i <= 9; $i++) {
+            DB::table('productos')->insert([
+                'pro_nombre'=>"Equipo $i", 'pro_sku'=>"REF-0$i", 'pro_precio_venta_max'=>$i*100,
+                'pro_imagenes'=>'["productos/test.jpg"]',
+            ]);
+            DB::table('movimientos_productos')->insert(['pro_id'=>$i, 'mop_tipo'=>'entrada', 'mop_cantidad'=>$i%2]);
+        }
+        (require database_path('migrations/2026_12_18_000001_add_valensa_slugs.php'))->up();
+        Livewire::test(Catalog::class)->assertSee('1–6 de 9')->assertDontSee('Equipo 7')
+            ->call('gotoPage', 2)->assertSee('7–9 de 9')->assertDontSee('Equipo 1')
+            ->set('stock','disponible')->assertSee('1–5 de 5')->assertDontSee('Equipo 2')
+            ->set('minimum','300')->set('maximum','700')->set('sort','mayor')
+            ->assertSeeInOrder(['Equipo 7','Equipo 5','Equipo 3'])->assertDontSee('Equipo 9')
+            ->set('stock','agotado')->assertSee('Equipo 6')->assertDontSee('Equipo 7')
+            ->set('minimum','800')->assertSee('El mínimo no puede superar')
+            ->call('clear')->set('search','REF-09')->assertSee('Equipo 9')->assertDontSee('Equipo 8');
+        $this->get('/productos/equipo-3?estado=disponible')->assertOk()
+            ->assertSee('Ref. REF-03')->assertSee('precio similar')->assertSee('Equipo 4')
+            ->assertSee('/productos?estado=disponible', false);
+    }
+
     public function test_contact_checks_captcha(): void
     {
         config(['site.key'=>'test','site.secret'=>'secret','site.recipient'=>'test@example.org']);

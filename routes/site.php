@@ -33,5 +33,8 @@ foreach (['/' => 'Inicio', 'productos' => 'Catálogo', 'contacto' => 'Contacto',
 
 Route::get('/productos/{slug}', function (string $slug) {
     $item = Producto::catalog()->where('slug', $slug)->firstOrFail();
-    return view('site.page', ['item' => $item, 'title' => $item->pro_nombre]);
+    $alternatives = Producto::catalog()->whereKeyNot($item->getKey())
+        ->orderByRaw('ABS(pro_precio_venta_max - ?) ASC', [$item->pro_precio_venta_max])
+        ->orderBy('pro_id')->limit(3)->get();
+    return view('site.page', ['item' => $item, 'title' => $item->pro_nombre, 'alternatives' => $alternatives]);
 })->name('producto');
