@@ -14,9 +14,7 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/', function () {
-    return view('welcome');
-});
+require __DIR__.'/site.php';
 
 Route::get('/admin/products/print', [ReportesController::class, 'productos'])
     ->middleware(['web', 'auth', 'can:reportes.ver', 'can:reportes.exportar'])

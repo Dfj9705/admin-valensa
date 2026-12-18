@@ -29,10 +29,9 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->path('')
+            ->path('admin')
             ->login()
             ->favicon(asset('img/logo.png'))
-            ->domain(config('app.panel_domain'))
             ->brandLogo(asset('img/logo.png'))
             ->brandLogoHeight('50px')
             ->sidebarCollapsibleOnDesktop()
