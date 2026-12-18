@@ -213,20 +213,30 @@ class AuthorizationIntegrityTest extends TestCase
         app(ConfirmVenta::class)->handle($sale, 1);
     }
 
+    private function paymentAccount(): int
+    {
+        $bank = DB::table('bancos')->insertGetId(['ban_nombre' => 'Banco de prueba', 'ban_activo' => true]);
+        return DB::table('cuentas_bancarias')->insertGetId([
+            'ban_id' => $bank, 'cue_nombre' => 'Prueba', 'cue_numero' => '0001',
+            'cue_tipo' => 'monetaria', 'cue_activa' => true,
+        ]);
+    }
+
     public function test_payments_validate_create_and_edit_balances(): void
     {
         $this->login('vendedor');
         $sale = $this->sale($this->product());
+        $account = $this->paymentAccount();
         $service = app(ManagePago::class);
-        $payment = $service->save($sale, ['vpa_monto' => 60, 'vpa_fecha' => now()]);
-        $second = $service->save($sale, ['vpa_monto' => 40, 'vpa_fecha' => now()]);
+        $payment = $service->save($sale, ['cue_id' => $account, 'vpa_monto' => 60, 'vpa_fecha' => now()]);
+        $second = $service->save($sale, ['cue_id' => $account, 'vpa_monto' => 40, 'vpa_fecha' => now()]);
         try {
-            $service->save($sale, ['vpa_monto' => 61], $payment);
+            $service->save($sale, ['cue_id' => $account, 'vpa_monto' => 61], $payment);
             self::fail('Excess edit allowed');
         } catch (ValidationException $e) {
         }
         self::assertEquals(100, $sale->pagos()->sum('vpa_monto'));
-        $service->save($sale, ['vpa_monto' => 50], $payment);
+        $service->save($sale, ['cue_id' => $account, 'vpa_monto' => 50], $payment);
         self::assertEquals(90, $sale->pagos()->sum('vpa_monto'));
         $this->expectException(AuthorizationException::class);
         $service->delete($second);
@@ -237,7 +247,7 @@ class AuthorizationIntegrityTest extends TestCase
         $this->login('vendedor');
         $sale = $this->sale($this->product());
         $this->expectException(ValidationException::class);
-        app(ManagePago::class)->save($sale, ['vpa_monto' => -1, 'vpa_fecha' => now()]);
+        app(ManagePago::class)->save($sale, ['cue_id' => $this->paymentAccount(), 'vpa_monto' => -1, 'vpa_fecha' => now()]);
     }
 
     public function test_cancelled_sale_rejects_payments(): void
