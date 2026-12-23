@@ -293,7 +293,7 @@ class VentaResource extends Resource
                             ->minItems(1)
                             ->disabled(
                                 fn($record) =>
-                                    $record && $record->ven_estado !== 'draft'
+                                    $record && $record->ven_estado == 'certified'
                             )
                             ->schema([
                                 DatePicker::make('vve_fecha_vencimiento')
